@@ -7,14 +7,14 @@ WORKDIR /app
 COPY package*.json ./
 COPY tsconfig.json ./
 
-# Install dependencies
-RUN npm ci --only=production && npm cache clean --force
+# Install dependencies required to build
+RUN npm ci --ignore-scripts && npm cache clean --force
 
 # Copy source code
 COPY src ./src
 
-# Build the application
-RUN npm run build
+# Build the application and retain only runtime dependencies
+RUN npm run build && npm prune --omit=dev --ignore-scripts
 
 FROM node:22-alpine AS runtime
 
